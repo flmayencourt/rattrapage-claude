@@ -1,41 +1,10 @@
-const CACHE_NAME = 'trollheim-guide-v5';
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icons/logo.png',
-  './css/styles.css',
-  './js/app.js',
-  './js/db.js',
-  './js/gemini.js',
-  './js/utils.js',
-  './js/ui/chat.js',
-  './js/ui/map.js',
-  './js/ui/craft.js',
-  './js/ui/patches.js',
-  './js/ui/settings.js'
-];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  if (event.request.url.includes('generativelanguage.googleapis.com')) return;
-  event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
-  );
+const CACHE = 'rattrapages-v1';
+const FILES = ['./', 'index.html', 'manifest.json', 'css/style.css', 'js/app.js', 'js/db.js', 'js/model.js',
+  'js/mail.js', 'js/backup.js', 'js/utils.js', 'icons/icon-192.png', 'icons/icon-512.png'];
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(
+  caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(caches.match(e.request).then(hit => hit || fetch(e.request)));
 });
